@@ -86,7 +86,7 @@ plugins/dsh-plugin-session-delete/
 
 - 只接受 `POST` + `application/json`；
 - 有 `Origin` 时必须与 `Host` 一致，`Sec-Fetch-Site` 只接受 `same-origin` / `none`；
-- 请求体上限 4 KiB，只认 `session-[A-Za-z0-9._-]{1,190}` 形状的 id；
+- 请求体上限 4 KiB；会话 id 接受 `session-<uuid>` 和导入会话的裸 UUID（DSH 的 SessionId 是不透明字符串），仍拒绝路径分隔符等危险字符；
 - 只删路径守卫确认过的会话目录，不做通配、不递归到工作区。
 
 ## 已知边界

@@ -126,6 +126,18 @@ test('非 live 会话被真正删除并清理工作区登记', async () => {
   assert.equal(JSON.parse(audit[0]).sessionId, sessionId)
 })
 
+test('不带 session- 前缀的导入会话 UUID 也能真正删除', async () => {
+  const env = setup()
+  const sessionId = 'f68af960-294c-4257-a135-e9af2e79e1b5'
+  const { dir } = env.materialize(sessionId)
+  env.located.set(sessionId, { file: path.join(dir, 'session.jsonl') })
+
+  const outcome = await attemptDelete(env.host, sessionId, env.paths, fakeLog())
+
+  assert.equal(outcome.ok, true, JSON.stringify(outcome))
+  assert.equal(fs.existsSync(dir), false)
+})
+
 test('写句柄被另一个进程持有时按 session-owned 拒绝', async () => {
   const env = setup({ openError: Object.assign(new Error('already owned'), { name: 'SessionAlreadyOwnedError' }) })
   const sessionId = 'session-owned-1'
