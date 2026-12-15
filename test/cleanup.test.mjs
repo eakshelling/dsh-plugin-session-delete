@@ -40,12 +40,14 @@ test('ROUTE_PATH 是固定 exact 路径', () => {
   assert.equal(ROUTE_PATH, '/dsh-session-delete/delete')
 })
 
-test('isValidSessionId 只接受 session-<安全字符>', () => {
+test('isValidSessionId 接受 session-<uuid> 与导入会话的裸 UUID，拒绝不安全字符', () => {
   assert.equal(isValidSessionId(ID), true)
   assert.equal(isValidSessionId('session-a'), true)
-  assert.equal(isValidSessionId('session-'), false)
+  assert.equal(isValidSessionId('f68af960-294c-4257-a135-e9af2e79e1b5'), true, '导入会话使用裸 UUID')
   assert.equal(isValidSessionId(''), false)
   assert.equal(isValidSessionId(undefined), false)
+  assert.equal(isValidSessionId('.'), false)
+  assert.equal(isValidSessionId('..'), false)
   assert.equal(isValidSessionId('../session-a'), false)
   assert.equal(isValidSessionId('session-a/b'), false)
   assert.equal(isValidSessionId('session-a b'), false)
@@ -55,6 +57,9 @@ test('isValidSessionId 只接受 session-<安全字符>', () => {
 test('sessionDirFor 只在目录名等于会话 id 时才给出可删目录', () => {
   const location = path.join(os.tmpdir(), 'sessions', '--proj--', ID, 'session.v4.jsonl.zstd')
   assert.equal(sessionDirFor(location, ID), path.join(os.tmpdir(), 'sessions', '--proj--', ID))
+  const bare = 'f68af960-294c-4257-a135-e9af2e79e1b5'
+  const bareLocation = path.join(os.tmpdir(), 'sessions', '--proj--', bare, 'session.v4.jsonl.zstd')
+  assert.equal(sessionDirFor(bareLocation, bare), path.join(os.tmpdir(), 'sessions', '--proj--', bare))
   assert.equal(sessionDirFor(location, 'session-other'), null, '目录名与会话 id 不一致必须拒绝')
   assert.equal(sessionDirFor('session.v4.jsonl.zstd', ID), null, '相对路径必须拒绝')
   assert.equal(sessionDirFor(path.join(os.tmpdir(), ID), ID), null, '不是 session 目录形状必须拒绝')
